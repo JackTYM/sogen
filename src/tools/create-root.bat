@@ -260,6 +260,18 @@ COPY /B /Y "%WINDIR%\SysWOW64\*.dll" "%EMU_ROOT%\wow64all\" >NUL
 COPY /B /Y "%WINDIR%\SysWOW64\en-US\*.mui" "%EMU_ROOT%\wow64all\en-US\" >NUL
 powershell -NoProfile -Command "Get-ChildItem -File (Join-Path $env:WINDIR 'SysWOW64\*.dll'),(Join-Path $env:WINDIR 'SysWOW64\en-US\*.mui') | ForEach-Object { $v = $_.VersionInfo; '{0},{1}.{2}.{3}.{4},{5}' -f $_.FullName.Substring($env:WINDIR.Length + 10), $v.FileMajorPart, $v.FileMinorPart, $v.FileBuildPart, $v.FilePrivatePart, $_.Length }" > "%EMU_ROOT%\wow64all\versions.csv" 2>&1
 VER > "%EMU_ROOT%\wow64all\ver.txt"
+REM sogen-debug-loop harvest: every System32 and SysWOW64 .exe of this Windows build (plus the cmd.exe en-US MUIs) with
+REM version lists, in separate folders (not part of the root). The roots carry a 20348.4647 cmd.exe on a 20348.5870
+REM wldp.dll; cmd delay-imports wldp by ordinal, and the ordinals moved between the two builds, so batch files fail.
+IF NOT EXIST "%EMU_ROOT%\exe64\en-US" MKDIR "%EMU_ROOT%\exe64\en-US"
+IF NOT EXIST "%EMU_ROOT%\exe32\en-US" MKDIR "%EMU_ROOT%\exe32\en-US"
+COPY /B /Y "%WINDIR%\System32\*.exe" "%EMU_ROOT%\exe64\" >NUL
+COPY /B /Y "%WINDIR%\SysWOW64\*.exe" "%EMU_ROOT%\exe32\" >NUL
+COPY /B /Y "%WINDIR%\System32\en-US\cmd.exe.mui" "%EMU_ROOT%\exe64\en-US\" >NUL
+COPY /B /Y "%WINDIR%\SysWOW64\en-US\cmd.exe.mui" "%EMU_ROOT%\exe32\en-US\" >NUL
+powershell -NoProfile -Command "Get-ChildItem -File (Join-Path $env:WINDIR 'System32\*.exe'),(Join-Path $env:WINDIR 'System32\en-US\cmd.exe.mui') | ForEach-Object { $v = $_.VersionInfo; '{0},{1}.{2}.{3}.{4},{5}' -f $_.FullName.Substring($env:WINDIR.Length + 10), $v.FileMajorPart, $v.FileMinorPart, $v.FileBuildPart, $v.FilePrivatePart, $_.Length }" > "%EMU_ROOT%\exe64\versions.csv" 2>&1
+powershell -NoProfile -Command "Get-ChildItem -File (Join-Path $env:WINDIR 'SysWOW64\*.exe'),(Join-Path $env:WINDIR 'SysWOW64\en-US\cmd.exe.mui') | ForEach-Object { $v = $_.VersionInfo; '{0},{1}.{2}.{3}.{4},{5}' -f $_.FullName.Substring($env:WINDIR.Length + 10), $v.FileMajorPart, $v.FileMinorPart, $v.FileBuildPart, $v.FilePrivatePart, $_.Length }" > "%EMU_ROOT%\exe32\versions.csv" 2>&1
+VER > "%EMU_ROOT%\exe64\ver.txt"
 REM sogen-debug-loop harvest: the 64-bit .NET Framework 4 native image cache with the IL assemblies and runtime it was
 REM generated from (a native image is only used with the exact IL it was compiled from), plus their versions.
 IF NOT EXIST "%EMU_ROOT%\net4x64" MKDIR "%EMU_ROOT%\net4x64"
